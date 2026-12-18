@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Japo Perotti — Filmmaker & creator</title>
+<meta name="description" content="Japo Perotti, Italian filmmaker and creator based in Bormio. Cinematographer, editor and director for sports, fashion and commercial brands, and the guy behind The Human Show.">
+<meta property="og:title" content="Japo Perotti — Filmmaker & creator">
+<meta property="og:description" content="Italian filmmaker raised by nature and action sports. Based in Bormio.">
+<meta property="og:image" content="https://japoperotti.com/img/7JOlQKdrwPnIRzQqnVWmlsDeBg.webp">
+<meta property="og:url" content="https://japoperotti.com/">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="img/2kmWhTyCwX82KfpxGvz0tuZhGU0.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family:"The Human Show"; font-weight:400; src:url(font/TheHumanShow.otf) format("opentype"); font-display:block; }
+@font-face { font-family:"The Human Show"; font-weight:700; src:url(font/TheHumanShow-Bold.otf) format("opentype"); font-display:block; }
+:root { --bg:#0b0b0b; --fg:#ecebe8; --dim:#ecebe880; --pink:#EB087D; --pad:clamp(16px,2.4vw,36px); }
+[data-theme=light] { --bg:#e7e5e0; --fg:#111110; --dim:#11111080; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { height:100%; overflow:hidden; background:var(--bg); color:var(--fg); transition:background .6s, color .6s; }
+body { font:400 12px/1.35 "IBM Plex Mono",ui-monospace,monospace; letter-spacing:.02em; -webkit-font-smoothing:antialiased; text-transform:uppercase; }
+a, button { color:inherit; font:inherit; text-transform:inherit; letter-spacing:inherit; background:none; border:0; cursor:pointer; text-decoration:none; }
+#gl { position:fixed; inset:0; width:100%; height:100%; display:block; }
+#snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:7; mix-blend-mode:difference; }
+.ui { position:fixed; z-index:8; }
+.dim { color:var(--dim); }
+
+/* testata in quattro colonne, come Eugene */
+.head { top:var(--pad); left:var(--pad); right:var(--pad); display:grid; grid-template-columns:1.1fr 1fr .6fr auto; gap:24px; }
+.head .r { text-align:left; }
+.head button, .head a { display:block; text-align:left; }
+.head .contacts { background:var(--fg); color:var(--bg); padding:0 3px; }
+
+/* rotolo delle lettere al passaggio del mouse */
+.roll { display:inline-flex; overflow:hidden; vertical-align:top; }
+.roll .ch { display:inline-block; white-space:pre; transition:transform .45s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--i) * 14ms); text-shadow:0 1.35em 0 currentColor; }
+.hov:hover .roll .ch, .roll.go .ch { transform:translateY(-1.35em); }
+
+/* mirino attorno alla card attiva */
+.vf { position:fixed; z-index:8; width:14px; height:14px; border:1px solid var(--fg); pointer-events:none; mix-blend-mode:difference; transition:opacity .3s; }
+.vf.a { border-right:0; border-bottom:0; } .vf.b { border-left:0; border-bottom:0; }
+.vf.c { border-right:0; border-top:0; } .vf.d { border-left:0; border-top:0; }
+.tag { position:fixed; z-index:8; pointer-events:none; white-space:nowrap; transition:opacity .3s; }
+.side { position:fixed; z-index:8; top:50%; translate:0 -50%; }
+.side.l { left:var(--pad); } .side.r { right:var(--pad); text-align:right; }
+
+/* indice in basso a sinistra */
+.index { left:var(--pad); bottom:var(--pad); width:min(420px,40vw); }
+.index header { display:flex; gap:10px; margin-bottom:10px; }
+.index ol { list-style:none; display:grid; gap:2px; }
+.index li { display:grid; grid-template-columns:1.2fr 1fr; gap:12px; cursor:pointer; position:relative; padding:1px 3px; color:var(--dim); transition:color .25s; }
+.index li:hover { color:var(--fg); }
+.index li.on { color:var(--bg); }
+.index li.on::before { content:""; position:absolute; inset:0; background:var(--fg); z-index:-1; }
+.index li.on::after { content:""; position:absolute; left:0; bottom:0; height:2px; width:calc(var(--p,0) * 100%); background:var(--pink); }
+
+/* descrizione in basso a destra */
+.info { right:var(--pad); bottom:var(--pad); width:min(440px,40vw); }
+.info .row { display:flex; justify-content:space-between; margin-bottom:10px; }
+.info .desc { font:400 clamp(16px,1.35vw,20px)/1.3 "Inter Tight",system-ui,sans-serif; text-transform:none; letter-spacing:0; min-height:5.2em; }
+.info .desc .w { display:inline-block; opacity:0; translate:0 .4em; filter:blur(4px); transition:opacity .5s, translate .5s, filter .5s; transition-delay:calc(var(--i) * 18ms); }
+.info .desc.in .w { opacity:1; translate:0 0; filter:none; }
+.info .cta { display:inline-block; margin-top:14px; border-bottom:1px solid currentColor; }
+.info .foot { margin-top:18px; }
+
+/* showreel vero, sopra la card quando è ferma davanti */
+#reelFrame { position:fixed; z-index:6; border:0; border-radius:3px; opacity:0; pointer-events:none; transition:opacity .4s; background:#000; }
+#reelFrame.on { opacity:1; }   /* niente click sull'iframe: la rotella resta alla pagina */
+.vctl { position:fixed; z-index:9; display:flex; gap:14px; opacity:0; pointer-events:none; transition:opacity .3s; }
+.vctl.on { opacity:1; pointer-events:auto; }
+.vctl button { border-bottom:1px solid currentColor; }
+
+.loader { position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:var(--bg); transition:opacity .8s; }
+.loader.out { opacity:0; pointer-events:none; }
+
+@media (max-width:760px) {
+  .head { grid-template-columns:1fr auto; gap:6px 16px; background:linear-gradient(var(--bg) 70%, transparent); margin:calc(var(--pad) * -1); padding:var(--pad) var(--pad) 28px; }
+  .head .c2, .head > div:nth-child(4) { display:none; }
+  .index { display:none; }
+  .info { left:var(--pad); width:auto; }
+  .info .desc { font-size:15px; min-height:0; }
+  .side, .tag { display:none; }
+}
+</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "vimeo": "https://unpkg.com/@vimeo/player@2.20.1/dist/player.es.js" } }</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="snow"></canvas>
+<div class="loader" id="loader"><span id="load">000 / 100</span></div>
+
+<header class="ui head">
+  <div><a class="hov" href="#" data-go="0"><span class="roll" data-t="Japo Perotti"></span></a><span class="dim">Filmmaker &amp; creator</span></div>
+  <div class="c2"><span>Based in Bormio, Italy</span><br><span class="dim" id="clock">--:--:-- CET</span></div>
+  <div class="r"><button class="hov" id="theme"><span class="roll" id="themeTxt" data-t="Lights on"></span></button><button class="hov dim" id="snd"><span class="roll" id="sndTxt" data-t="Sound off"></span></button></div>
+  <div><a class="hov contacts" href="#" data-go="contact"><span class="roll" data-t="Contacts"></span></a><a class="hov" href="cv/Jacopo-Perotti-CV.pdf" target="_blank"><span class="roll" data-t="CV ↓"></span></a></div>
+</header>
+
+<span class="side l" id="count">001 / 011</span>
+<span class="side r" id="year">Since 2017</span>
+<i class="vf a"></i><i class="vf b"></i><i class="vf c"></i><i class="vf d"></i>
+<span class="tag" id="tagA"></span><span class="tag" id="tagB"></span>
+<iframe id="reelFrame" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="Video"></iframe>
+<div class="vctl" id="vctl"><button class="hov" id="vPlay"><span class="roll" data-t="Pause"></span></button><button class="hov" id="vSnd"><span class="roll" data-t="Sound on"></span></button><button class="hov" id="vFull"><span class="roll" data-t="Full screen"></span></button></div>
+
+<nav class="ui index">
+  <header><span>Index</span><span><b id="st1">Playing.</b> <span class="dim" id="st2">Hover to hold</span></span></header>
+  <ol id="index"></ol>
+</nav>
+
+<section class="ui info">
+  <div class="row"><span id="iNum">001</span><span class="dim" id="iKind"></span></div>
+  <p class="desc" id="iDesc"></p>
+  <a class="cta hov" id="iCta" href="#"><span class="roll" data-t="Open"></span></a>
+  <p class="foot dim">Bormio ©2026 — Selected chapters.</p>
+</section>
+
+<script type="module">
+import * as THREE from "three";
+import VimeoPlayer from "vimeo";
+
+const IMG = "img/";
+// La storia, un capitolo per card. tl/br = etichette del mirino, side = testo a destra.
+const ITEMS = [
+  { name:"Japo Perotti", kind:"Who I am", word:"Hi, I'm Japo", tex:"intro", tl:"Filmmaker", br:"Bormio, IT", side:"Since 2017",
+    desc:"Italian filmmaker raised by nature and action sports. I shoot, direct and edit for sports, fashion and commercial brands. Lately I also run my own show.", cta:"See the showreel ↓", go:1 },
+  { name:"Showreel", kind:"Reel", word:"Showreel", vid:"1128433967", tex:"reel", tl:"Purple Studio", br:"Play with sound", side:"2024",
+    desc:"A minute of the last seasons: snow, speed, fashion and people. Click the card to watch it with sound.", cta:"Watch on Vimeo", href:"https://vimeo.com/1128433967" },
+  { name:"Moutoniére", kind:"Fashion film", word:"Moutoniére", vid:"1128507197", img:"6q74T0eUSweuh5PX45MQCtLPUU.webp", tl:"DOP · Producer", br:"Editor", side:"2025",
+    desc:"A grandmother's legacy carried forward by her granddaughter. A fashion film about elegance that outlives time." },
+  { name:"Atle Lie McGrath", kind:"Sport", word:"Atle Lie McGrath", vid:"1128435032", img:"Nz79atyJv4S91DodbXStQZYZtE.webp", tl:"Creative direction", br:"DOP · Editor", side:"2025",
+    desc:"A day in the life of the Norwegian ski athlete: training routines, quiet moments and the world that shapes him." },
+  { name:"Level Gloves", kind:"Product", word:"Level Gloves", vid:"1128434983", img:"5FA7FdZ6RcH4NN6W8OtDvcdYZyI.webp", tl:"Creative direction", br:"DOP · Editor", side:"2025",
+    desc:"Backpacks for all: a product film for Level's new line, built around colour and play." },
+  { name:"Minotti", kind:"Design", word:"Minotti Family", vid:"1128438923", img:"i0EZM4TxlF6y2TpKnYkdrJD6UrU.webp", tl:"Director of photography", br:"High-end design", side:"2025",
+    desc:"About family: light and slow camera for one of the great names of Italian design." },
+  { name:"UN-BECOMING", kind:"Short film", word:"Un-becoming", vid:"1128544148", img:"AA4Pv3GGC9X0Zgbhj0zfrbyjWM8.webp", tl:"DOP", br:"Editor", side:"2025",
+    desc:"A narrative fashion short: what's left when you stop performing who you are." },
+  { name:"SŪGO", kind:"Event", word:"Sūgo", vid:"1128456522", img:"ZPyveYp2hU56LA4mDbjv6K1rMk.webp", tl:"Concept · Production", br:"Film", side:"2024",
+    desc:"An event we invented from scratch for freeskiers and snowboarders: the course, the identity and the films." },
+  { name:"BeFest", kind:"Event", word:"BeFest", vid:"1128435062", img:"Hx1rNUTXwqso07g1g2RLqAb2WhQ.webp", tl:"Visual production", br:"Mascot · Motion", side:"2024",
+    desc:"From the mascot concept to filming, hand-painted graphics and motion design. We even built the mascot for real." },
+  { name:"The Human Show", kind:"Creator", word:"The Human Show", tex:"tv", tl:"@japoperotti", br:"No script", side:"2026 —",
+    desc:"My life, no script. Everyday stories, snowboarding and life at the snowpark, shot and edited by me, with AI doing the boring part.", cta:"Watch on Instagram", href:"https://www.instagram.com/japoperotti/" },
+  { name:"Contact", kind:"Say hi", word:"Say hello", tex:"contact", tl:"Got a project?", br:"Reply in a day", side:"Bormio",
+    desc:"Got a project in the mountains, or anywhere else? Write me, I usually answer within a day.", cta:"japoperotti@gmail.com", href:"mailto:japoperotti@gmail.com" },
+];
+const N = ITEMS.length, COPIES = 2, S = N * COPIES, STEP = (Math.PI * 2) / S;
+const PINK = new THREE.Color("#EB087D");
+const $ = (id) => document.getElementById(id);
+
+// ---------- lettere che rotolano ----------
+function roll(el, t) { el.dataset.t = t; el.innerHTML = [...t].map((c, i) => `<span class="ch" style="--i:${i}">${c === " " ? " " : c}</span>`).join(""); }
+document.querySelectorAll(".roll").forEach((el) => roll(el, el.dataset.t));
+
+// ---------- suoni (sintetizzati, niente file) ----------
+let ac = null, soundOn = false;
+function blip(f = 1400, d = .035, g = .04) {
+  if (!soundOn) return;
+  ac ||= new AudioContext();
+  const o = ac.createOscillator(), v = ac.createGain();
+  o.type = "triangle"; o.frequency.value = f; v.gain.value = g;
+  v.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
+  o.connect(v).connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+}
+$("snd").onclick = () => { soundOn = !soundOn; roll($("sndTxt"), soundOn ? "Sound on" : "Sound off"); $("snd").classList.toggle("dim", !soundOn); blip(900, .08); };
+$("theme").onclick = () => {
+  const light = document.documentElement.dataset.theme === "dark";
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  roll($("themeTxt"), light ? "Lights off" : "Lights on"); blip(600, .06); paintCanvases();
+};
+addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "j") go(Math.round(state.target) + 1);
+  if (e.key === "ArrowUp" || e.key === "k") go(Math.round(state.target) - 1);
+  if (e.key === "m") $("snd").click();
+  if (e.key === "l") $("theme").click();
+  if (e.key === " ") { state.pinned = !state.pinned; status(); e.preventDefault(); }
+});
+
+// ---------- three.js ----------
+const canvas = $("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 10, 20000);
+let W = 0, H = 0, CW = 0, CH = 0, R = 0, DIST = 0;
+
+const loader = new THREE.TextureLoader();
+let loaded = 0; const toLoad = ITEMS.filter((i) => i.img).length + 3;
+const tick = () => { loaded++; $("load").textContent = String(Math.round(loaded / toLoad * 100)).padStart(3, "0") + " / 100"; if (loaded >= toLoad) setTimeout(() => $("loader").classList.add("out"), 250); };
+function tex(src) { const t = loader.load(src, (tt) => { tt.userData.ready = true; tick(); }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+// card disegnate su canvas: chi sono, showreel, TV, contatti
+const portrait = new Image(); portrait.src = "media/japo.jpg"; portrait.onload = () => { paintCanvases(); tick(); };
+const reelStill = new Image(); reelStill.src = IMG + "7JOlQKdrwPnIRzQqnVWmlsDeBg.webp"; reelStill.onload = () => { paintCanvases(); tick(); };
+const thsVideo = document.createElement("video");
+Object.assign(thsVideo, { src: "media/ths-reels.mp4", muted: true, loop: true, playsInline: true, autoplay: true, crossOrigin: "anonymous" });
+thsVideo.addEventListener("canplay", () => { thsVideo.play(); }, { once: true });
+tick();
+const CV = { intro: mkCanvas(), reel: mkCanvas(), tv: mkCanvas(), contact: mkCanvas() };
+function mkCanvas() { const c = document.createElement("canvas"); c.width = 1280; c.height = 800; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.ready = true; return { c, x: c.getContext("2d"), t }; }
+function cover(x, img, dx, dy, dw, dh) {
+  const iw = img.videoWidth || img.naturalWidth, ih = img.videoHeight || img.naturalHeight; if (!iw) return;
+  const s = Math.max(dw / iw, dh / ih), sw = dw / s, sh = dh / s;
+  x.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, dx, dy, dw, dh);
+}
+function pill(x, t, px, py, on) {
+  x.font = "500 26px 'Inter Tight'"; const w = x.measureText(t).width + 40;
+  x.beginPath(); x.roundRect(px, py, w, 46, 23);
+  if (on) { x.fillStyle = "#EB087D"; x.fill(); x.fillStyle = "#fff"; } else { x.strokeStyle = "#111"; x.lineWidth = 2; x.stroke(); x.fillStyle = "#111"; }
+  x.fillText(t, px + 20, py + 32); return w + 10;
+}
+function wrap(x, text, px, py, maxW, lh) {
+  let line = "", y = py;
+  for (const w of text.split(" ")) { const t = line ? line + " " + w : w; if (x.measureText(t).width > maxW) { x.fillText(line, px, y); line = w; y += lh; } else line = t; }
+  x.fillText(line, px, y);
+}
+function paintCanvases() {
+  let { x } = CV.intro; // chi sono
+  x.fillStyle = "#ecebe8"; x.fillRect(0, 0, 1280, 800);
+  if (portrait.naturalWidth) cover(x, portrait, 0, 0, 560, 800);
+  x.fillStyle = "#111"; x.font = "700 120px 'The Human Show'"; x.fillText("HI,", 620, 170); x.fillText("I'M JAPO", 620, 290);
+  x.font = "400 30px 'Inter Tight'"; wrap(x, "Italian filmmaker raised by nature and action sports. Cinematographer, editor, director and, lately, the guy behind The Human Show.", 622, 380, 600, 40);
+  let px = 620; ["Filmmaker", "DOP", "Editor", "Creator", "FPV"].forEach((t, i) => { px += pill(x, t, px, 690, i === 0); });
+  CV.intro.t.needsUpdate = true;
+
+  ({ x } = CV.reel); // showreel
+  x.fillStyle = "#000"; x.fillRect(0, 0, 1280, 800);
+  if (reelStill.naturalWidth) { x.filter = "grayscale(1) contrast(1.1)"; cover(x, reelStill, 0, 0, 1280, 800); x.filter = "none"; }
+  x.fillStyle = "#0008"; x.fillRect(0, 0, 1280, 800);
+  x.fillStyle = "#fff"; x.font = "700 150px 'The Human Show'"; x.fillText("SHOWREEL", 60, 700);
+  x.font = "500 28px 'IBM Plex Mono'"; x.fillText("▶  2024 — PURPLE STUDIO", 66, 90);
+  CV.reel.t.needsUpdate = true;
+
+  ({ x } = CV.contact); // contatti
+  x.fillStyle = "#EB087D"; x.fillRect(0, 0, 1280, 800);
+  x.fillStyle = "#fff"; x.font = "700 150px 'The Human Show'"; x.fillText("LET'S MAKE", 60, 250); x.fillText("SOMETHING", 60, 400);
+  x.font = "500 44px 'Inter Tight'"; x.fillText("japoperotti@gmail.com", 66, 700);
+  x.font = "500 26px 'IBM Plex Mono'"; x.fillText("INSTAGRAM · VIMEO · YOUTUBE", 66, 90);
+  CV.contact.t.needsUpdate = true;
+}
+function paintTV(t) { // The Human Show: tre reel montati in fila, «On air» nell'angolo
+  const { x } = CV.tv;
+  x.fillStyle = "#000"; x.fillRect(0, 0, 1280, 800);
+  if (thsVideo.readyState >= 2) cover(x, thsVideo, 0, 0, 1280, 800);
+  x.fillStyle = "#000000b0"; x.beginPath(); x.roundRect(36, 712, 210, 52, 8); x.fill();
+  x.fillStyle = (t * 1.2 % 1) < .55 ? "#ff2b2b" : "#5a1010"; x.beginPath(); x.arc(68, 738, 10, 0, 7); x.fill();
+  x.fillStyle = "#fff"; x.font = "500 26px 'IBM Plex Mono'"; x.fillText("ON AIR", 92, 747);
+  CV.tv.t.needsUpdate = true;
+}
+
+function texFor(it) { return it.img ? tex(IMG + it.img) : CV[it.tex].t; }
+const TEX = ITEMS.map(texFor);
+
+// --- shader delle card: anello attorno all'asse X, fisheye a angoli fermi, scia rosa ---
+const cardVert = `
+  uniform float uPhi, uR, uFK, uFR, uAspect, uY; uniform vec2 uOff, uSize;
+  varying vec2 vUv; varying float vFace;
+  void main(){
+    vUv = uv;
+    vec2 q = position.xy * uSize;
+    float a = uPhi - q.y / uR;
+    vec4 w = vec4(q.x + uOff.x, -uR * sin(a) + uOff.y + uY, uR * cos(a) - uR, 1.0);
+    vFace = cos(a);
+    vec4 c = projectionMatrix * viewMatrix * w;
+    vec2 n = c.xy / c.w; vec2 d = n * vec2(uAspect, 1.0) / uFR;
+    float r2 = min(dot(d, d), 1.0);
+    n /= (1.0 - uFK * (1.0 - r2));          // fisheye: il centro si gonfia, gli angoli restano fermi
+    c.xy = n * c.w;
+    gl_Position = c;
+  }`;
+const cardFrag = `
+  uniform sampler2D uTex; uniform float uImgA, uCardA, uVel, uAlpha, uBack, uReady; uniform vec2 uMV; uniform vec3 uPink, uBg;
+  varying vec2 vUv; varying float vFace;
+  vec2 fit(vec2 uv){ vec2 s = uImgA > uCardA ? vec2(uCardA/uImgA, 1.0) : vec2(1.0, uImgA/uCardA); return (uv - .5) * s + .5; }
+  float lum(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
+  void main(){
+    vec2 uv = fit(vUv);
+    vec3 base = texture2D(uTex, uv).rgb;
+    // scia rosa: dove l'immagine spostata nel verso del moto è più chiara, compare il rosa
+    vec2 dir = vec2(uMV.x * .012, uVel * .045 + uMV.y * .008);
+    vec3 sh = texture2D(uTex, uv - dir).rgb;
+    float fr = clamp(lum(sh) - lum(base), 0.0, 1.0);
+    vec3 col = base + uPink * fr * 1.6 * clamp(length(dir) * 60.0, 0.0, 1.0);
+    // il retro dell'anello: grigio, spento, verso lo sfondo
+    float back = smoothstep(.15, -.6, vFace);
+    col = mix(col, mix(uBg, vec3(lum(base)), .28), back * uBack);
+    float e = smoothstep(0.0, .004, vUv.x) * smoothstep(1.0, .996, vUv.x) * smoothstep(0.0, .006, vUv.y) * smoothstep(1.0, .994, vUv.y);
+    gl_FragColor = vec4(mix(uBg, col, uReady), uAlpha * e);
+    #include <colorspace_fragment>
+  }`;
+const geo = new THREE.PlaneGeometry(1, 1, 24, 48);
+const cards = [];
+for (let s = 0; s < S; s++) {
+  const it = ITEMS[s % N];
+  const m = new THREE.ShaderMaterial({
+    vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, side: THREE.DoubleSide,
+    uniforms: { uTex: { value: TEX[s % N] }, uPhi: { value: 0 }, uR: { value: 1 }, uFK: { value: .14 }, uFR: { value: 1.6 }, uAspect: { value: 1 },
+      uOff: { value: new THREE.Vector2() }, uSize: { value: new THREE.Vector2(1, 1) }, uY: { value: 0 }, uImgA: { value: 1.6 }, uCardA: { value: 1.6 }, uVel: { value: 0 }, uMV: { value: new THREE.Vector2() },
+      uAlpha: { value: 1 }, uBack: { value: 1 }, uReady: { value: 0 }, uPink: { value: PINK }, uBg: { value: new THREE.Color() } },
+  });
+  const mesh = new THREE.Mesh(geo, m); mesh.frustumCulled = false;
+  scene.add(mesh); cards.push({ mesh, m, it, s });
+}
+
+// --- la parola dietro: un nastro di testo su un cilindro concavo (ai bordi viene verso di te) ---
+const wordCanvas = document.createElement("canvas");
+let wordTex = new THREE.CanvasTexture(wordCanvas); wordTex.wrapS = THREE.RepeatWrapping; wordTex.colorSpace = THREE.SRGBColorSpace;
+let wordCenters = [], wordTW = 1;
+function paintWords() {
+  const fs = 220, sep = "  /  ", x = wordCanvas.getContext("2d");
+  x.font = `700 ${fs}px 'Space Grotesk'`;
+  const parts = []; let w = 0;
+  ITEMS.forEach((it) => { const t = it.word.toUpperCase(); const tw = x.measureText(t).width; parts.push([t, w, tw]); w += tw; w += x.measureText(sep).width; });
+  wordTW = Math.min(16384, Math.ceil(w)); const k = wordTW / w;
+  wordCanvas.width = wordTW; wordCanvas.height = 300;
+  x.font = `700 ${fs * k}px 'Space Grotesk'`; x.textBaseline = "middle"; x.fillStyle = "#fff";
+  let cx = 0; wordCenters = [];
+  ITEMS.forEach((it, i) => { const t = it.word.toUpperCase(); const tw = x.measureText(t).width; x.fillText(t, cx, 160); wordCenters.push(cx / wordTW); cx += tw; const sw = x.measureText(sep).width; x.globalAlpha = .5; x.fillText(sep, cx, 160); x.globalAlpha = 1; cx += sw; });
+  wordTex = new THREE.CanvasTexture(wordCanvas); wordTex.wrapS = THREE.RepeatWrapping; wordTex.colorSpace = THREE.SRGBColorSpace; wordTex.anisotropy = 8;
+  wordMat.uniforms.uTex.value = wordTex;   // texture nuova: la vecchia aveva la misura sbagliata
+}
+const wordMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uTex: { value: wordTex }, uOffset: { value: 0 }, uRep: { value: .3 }, uRw: { value: 1 }, uBow: { value: 1.0 }, uCol: { value: new THREE.Color() },
+    uAlpha: { value: .5 }, uVel: { value: 0 }, uPink: { value: PINK }, uShift: { value: 0 } },
+  vertexShader: `uniform float uRw, uBow, uShift; varying vec2 vUv; varying float vNear;
+    void main(){ vUv = uv; float a = (position.x + uShift) / uRw;
+      vNear = 1.0 - cos(a);
+      vec3 p = vec3(uRw * sin(a), position.y, position.z + uRw * (1.0 - cos(a)) * uBow);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+  fragmentShader: `uniform sampler2D uTex; uniform float uOffset, uRep, uAlpha, uVel; uniform vec3 uCol, uPink; varying vec2 vUv; varying float vNear;
+    void main(){ vec2 uv = vec2(uOffset + (vUv.x - .5) * uRep, vUv.y);
+      float a = texture2D(uTex, uv).a;
+      float p = texture2D(uTex, uv + vec2(uVel * .02, 0.0)).a;     // eco rosa quando il nastro corre
+      float edge = mix(.55, 1.6, clamp(vNear * 1.7, 0.0, 1.0));
+      vec3 col = a > .02 ? uCol : uPink;
+      gl_FragColor = vec4(col, min(1.0, max(a * uAlpha * edge, p * .55 * clamp(abs(uVel) * 4.0, 0.0, 1.0))));
+      #include <colorspace_fragment>
+    }`,
+});
+const word = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 160, 1), wordMat); word.frustumCulled = false; word.renderOrder = -1;
+scene.add(word);
+
+// ---------- misure ----------
+function resize() {
+  W = innerWidth; H = innerHeight; const mob = W < 760;
+  renderer.setSize(W, H, false); camera.aspect = W / H;
+  DIST = (H / 2) / Math.tan(THREE.MathUtils.degToRad(15)); camera.position.set(0, 0, DIST); camera.near = 10; camera.far = DIST * 8; camera.updateProjectionMatrix();
+  CH = mob ? W * .86 * .625 : Math.min(H * .46, W * .6 * .625); CW = CH * 1.6;
+  R = (CH + (mob ? 30 : 44)) / (2 * Math.tan(STEP / 2));
+  cards.forEach((c) => { const u = c.m.uniforms; u.uSize.value.set(CW, CH); u.uY.value = mob ? H * .1 : 0; u.uR.value = R; u.uAspect.value = W / H; u.uCardA.value = CW / CH; });
+  const zw = -R * .3, vis = W * (DIST - zw) / DIST, th = (mob ? .14 : .24) * H * (DIST - zw) / DIST;
+  const pw = vis * 1.5, rw = pw / 2 / 1.2, bow = 1.35;
+  word.position.set(0, mob ? H * .1 : 0, zw); word.scale.set(1, th, 1);
+  word.geometry.dispose(); word.geometry = new THREE.PlaneGeometry(pw, 1, 200, 1);
+  Object.assign(WORD, { pw, rw, bow, zw, th });
+  wordMat.uniforms.uRw.value = rw; wordMat.uniforms.uBow.value = bow;
+  wordMat.uniforms.uRep.value = (pw / th) * (300 / wordTW);
+  // dove cade il bordo sinistro dello schermo sul nastro (per far partire la parola da lì)
+  let lo = -pw / 2, hi = 0;
+  for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2, a = m / rw, X = rw * Math.sin(a), Z = zw + bow * rw * (1 - Math.cos(a)); (X * DIST / (DIST - Z) < -W / 2 * .985) ? lo = m : hi = m; }
+  WORD.edge = .5 + hi / pw;
+}
+const WORD = { edge: 0 };
+addEventListener("resize", resize);
+const FONTS = Promise.all(["700 220px 'Space Grotesk'", "700 120px 'The Human Show'", "400 30px 'Inter Tight'", "500 28px 'IBM Plex Mono'"].map((f) => document.fonts.load(f)));
+FONTS.then(() => { paintWords(); paintCanvases(); resize(); });
+
+// ---------- stato, autoplay, input ----------
+const state = { playing: null, pos: 0, target: 0, vel: 0, held: false, pinned: false, lastInput: -1e9, autoT: 0, mx: 0, my: 0, smx: 0, smy: 0, pmx: 0, pmy: 0 };
+const AUTO = 5200;
+const mod = (a, n) => ((a % n) + n) % n;
+function stopPlay() { if (state.playing === null) return; state.playing = null; state.pinned = false; unmount(); status(); }
+function go(i) { stopPlay(); state.target = i; state.lastInput = performance.now(); state.autoT = 0; blip(1500, .03); }
+function nearestTo(i) { const cur = Math.round(state.target), d = mod(i - mod(cur, N) + N / 2, N) - N / 2; return cur + d; }
+function status() { const h = state.held || state.pinned; $("st1").textContent = h ? "Held." : "Playing."; $("st2").textContent = h ? "Scroll to scrub" : "Hover to hold"; }
+
+// scroll a scatti: una scrollata = una card. Se è troppo leggera, la molla riporta al centro.
+let gest = null;
+function endGesture() { if (gest && !gest.stepped) state.target = gest.anchor; gest = null; }   // fine scrollata: molla al centro
+addEventListener("wheel", (e) => {
+  stopPlay();
+  const now = performance.now(), d = e.deltaY * (e.deltaMode === 1 ? 40 : 1);
+  if (!gest) gest = { anchor: Math.round(state.target), acc: 0, stepped: false };
+  gest.acc += d; gest.t = now; state.lastInput = now; state.autoT = 0;
+  clearTimeout(gest.timer); gest.timer = setTimeout(endGesture, 180);
+  if (gest.stepped) return;                                    // il resto della scrollata (inerzia del trackpad) non conta
+  const dir = Math.sign(gest.acc);
+  if (Math.abs(gest.acc) > 90) { gest.stepped = true; state.target = gest.anchor + dir; blip(1500, .03); }
+  else state.target = gest.anchor + dir * .35 * (1 - Math.exp(-Math.abs(gest.acc) / 60));
+}, { passive: true });
+addEventListener("pointermove", (e) => { state.mx = e.clientX / W * 2 - 1; state.my = e.clientY / H * 2 - 1; const r = activeRect; state.held = !!r && e.clientX > r.x - 40 && e.clientX < r.x + r.w + 40 && e.clientY > r.y - 40 && e.clientY < r.y + r.h + 40; status(); });
+let drag = null;
+canvas.addEventListener("pointerdown", (e) => { drag = { y: e.clientY, t: state.target, moved: false }; });
+addEventListener("pointermove", (e) => { if (!drag || e.pointerType === "mouse") return; const dy = drag.y - e.clientY; if (Math.abs(dy) > 6) drag.moved = true; state.target = drag.t + THREE.MathUtils.clamp(dy / (CH * .9), -.45, .45); state.lastInput = performance.now(); });
+addEventListener("pointerup", (e) => {
+  if (!drag) return; const moved = drag.moved, drag0 = drag.t; drag = null;
+  if (moved || e.target !== canvas) { const dlt = state.target - Math.round(drag0); state.target = Math.round(drag0) + (Math.abs(dlt) > .15 ? Math.sign(dlt) : 0); return; }
+  const r = activeRect; if (!r) return;
+  if (e.clientY < r.y) go(Math.round(state.target) - 1);
+  else if (e.clientY > r.y + r.h) go(Math.round(state.target) + 1);
+  else if (e.clientX > r.x && e.clientX < r.x + r.w) openItem(ITEMS[mod(Math.round(state.pos), N)]);
+});
+function openItem(it) {
+  if (it.go !== undefined) return go(Math.round(state.target) + it.go);
+  if (it.vid && state.playing === Math.round(state.target)) return togglePlay();
+  if (it.vid) { state.playing = Math.round(state.target); state.target = state.playing; state.pinned = true; status(); blip(700, .08); return; } // il video parte nella card, la ruota si ferma
+  if (it.href) it.href.startsWith("http") || it.href.startsWith("mailto") ? window.open(it.href, "_blank") : (location.href = it.href);
+}
+document.querySelectorAll("[data-go]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); go(nearestTo(a.dataset.go === "contact" ? N - 1 : +a.dataset.go)); }));
+
+// indice
+$("index").innerHTML = ITEMS.map((it, i) => `<li data-i="${i}"><span>${it.name}</span><span>${it.kind}</span></li>`).join("");
+$("index").addEventListener("click", (e) => { const li = e.target.closest("li"); if (li) go(nearestTo(+li.dataset.i)); });
+$("index").addEventListener("pointerenter", () => { state.held = true; status(); });
+$("iCta").addEventListener("click", (e) => { e.preventDefault(); const it = ITEMS[mod(Math.round(state.pos), N)]; if (it.go !== undefined) return openItem(it); if (it.href) it.href.startsWith("http") || it.href.startsWith("mailto") ? window.open(it.href, "_blank") : (location.href = it.href); });
+
+// ---------- testi della card attiva ----------
+let cur = -1;
+function setActive(i) {
+  if (i === cur) return; cur = i; const it = ITEMS[i];
+  $("count").textContent = `${String(i + 1).padStart(3, "0")} / ${String(N).padStart(3, "0")}`;
+  $("year").textContent = it.side; $("iNum").textContent = String(i + 1).padStart(3, "0") + " — " + it.name; $("iKind").textContent = it.kind;
+  const d = $("iDesc"); d.classList.remove("in");
+  d.innerHTML = it.desc.split(" ").map((w, k) => `<span class="w" style="--i:${k}">${w}</span>`).join(" ");
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("in")));
+  $("iCta").style.display = it.cta ? "" : "none"; if (it.cta) roll($("iCta").querySelector(".roll"), it.cta);
+  $("tagA").textContent = it.tl; $("tagB").textContent = it.br;
+  document.querySelectorAll("#index li").forEach((li) => li.classList.toggle("on", +li.dataset.i === i));
+  blip(1100 + i * 40, .03, .025);
+}
+
+// ---------- neve (canvas 2D, in modalità difference) ----------
+const sn = $("snow"), sx = sn.getContext("2d"); let flakes = [];
+function snowSize() { sn.width = innerWidth * devicePixelRatio; sn.height = innerHeight * devicePixelRatio; flakes = Array.from({ length: Math.round(innerWidth * innerHeight / 9000) }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .4, s: Math.random() * .25 + .08, d: Math.random() * 6 })); }
+snowSize(); addEventListener("resize", snowSize);
+function snow(t) {
+  sx.clearRect(0, 0, sn.width, sn.height); sx.fillStyle = "#fff";
+  for (const f of flakes) {
+    f.y += f.s / innerHeight * 1.2; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); }
+    let px = (f.x + Math.sin(t * .0004 + f.d) * .006) * innerWidth - state.smx * 14 * f.r, py = f.y * innerHeight - state.smy * 10 * f.r;
+    const dx = px - (state.mx + 1) / 2 * innerWidth, dy = py - (state.my + 1) / 2 * innerHeight, dd = Math.hypot(dx, dy);
+    if (dd < 90) { px += dx / dd * (90 - dd) * .5; py += dy / dd * (90 - dd) * .5; }
+    sx.globalAlpha = .35 + f.r * .3; sx.beginPath(); sx.arc(px * devicePixelRatio, py * devicePixelRatio, f.r * devicePixelRatio, 0, 7); sx.fill();
+  }
+}
+
+// ---------- ciclo ----------
+let activeRect = null, last = performance.now();
+const vfs = [...document.querySelectorAll(".vf")];
+let frame = $("reelFrame"), player = null, muted = false;
+function mount(url) {
+  const f = frame.cloneNode(); f.removeAttribute("src"); f.dataset.v = frame.dataset.v; frame.replaceWith(f); frame = f;
+  frame.src = url; player = new VimeoPlayer(frame);
+  player.on("play", () => roll($("vPlay").querySelector(".roll"), "Pause"));
+  player.on("pause", () => roll($("vPlay").querySelector(".roll"), "Play"));
+  player.ready().then(() => player.getMuted()).then((m) => { muted = m; roll($("vSnd").querySelector(".roll"), m ? "Sound on" : "Sound off"); }).catch(() => {});
+}
+function unmount() { if (player) { player.unload().catch(() => {}); player = null; } frame.removeAttribute("src"); frame.dataset.v = ""; frame.classList.remove("on"); }
+function togglePlay() { if (player) player.getPaused().then((p) => p ? player.play() : player.pause()); }
+$("vPlay").onclick = togglePlay;
+$("vSnd").onclick = () => { if (!player) return; muted = !muted; player.setMuted(muted); if (!muted) player.setVolume(1); roll($("vSnd").querySelector(".roll"), muted ? "Sound on" : "Sound off"); };
+$("vFull").onclick = () => player && player.requestFullscreen();
+function project(x, y) { // punto sul piano z=0 → pixel, con lo stesso fisheye dello shader
+  let nx = x / (W / 2), ny = y / (H / 2); const dx = nx * (W / H) / 1.6, dy = ny / 1.6, r2 = Math.min(dx * dx + dy * dy, 1), k = 1 / (1 - .14 * (1 - r2));
+  return [(nx * k + 1) / 2 * W, (1 - ny * k) / 2 * H];
+}
+function loop(now) {
+  const dt = Math.min(64, now - last); last = now;
+  // autoplay: avanza da solo finché non tieni il mouse sulla card
+  const idle = now - state.lastInput > 2600;
+  if (!state.held && !state.pinned && idle) { state.autoT += dt; if (state.autoT > AUTO) { state.autoT = 0; state.target = Math.round(state.target) + 1; blip(1500, .03); } }
+  else if (state.held || state.pinned) state.autoT = Math.max(0, state.autoT - dt * 2);
+  const prev = state.pos;
+  state.pos += (state.target - state.pos) * (1 - Math.pow(.0025, dt / 1000));
+  state.vel += ((state.pos - prev) / (dt / 16) - state.vel) * .25;
+  state.smx += (state.mx - state.smx) * .06; state.smy += (state.my - state.smy) * .06;
+  const mvx = (state.smx - state.pmx) * 60, mvy = (state.smy - state.pmy) * 60; state.pmx = state.smx; state.pmy = state.smy;
+
+  const bg = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
+  const fg = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue("--fg").trim());
+  const t = now / 1000;
+  for (const c of cards) {
+    let phi = mod(c.s - state.pos + S / 2, S) - S / 2;    // distanza in card dalla posizione attuale
+    const a = phi * STEP, u = c.m.uniforms, away = Math.min(Math.abs(phi), 2);
+    u.uPhi.value = a;
+    // la card che guardi resta ferma; sopra e sotto galleggiano e seguono il mouse
+    u.uOff.value.set(state.smx * 34 * away + Math.sin(t * .7 + c.s) * 5 * away, -state.smy * 22 * away + Math.cos(t * .6 + c.s * 1.3) * 6 * away);
+    u.uVel.value = state.vel; u.uMV.value.set(mvx * away * .5, mvy * away * .5);
+    u.uAlpha.value = W < 760 ? THREE.MathUtils.clamp(1.3 - Math.abs(phi) * .75, 0, 1) : THREE.MathUtils.clamp(1.25 - Math.abs(a) / (Math.PI * .95), 0, 1);
+    const tx = u.uTex.value; u.uReady.value = tx.userData.ready ? 1 : 0;
+    if (tx.image && tx.image.width) u.uImgA.value = tx.image.width / tx.image.height;
+    u.uBg.value.copy(bg);
+    c.mesh.renderOrder = Math.round(10 - Math.abs(phi));
+  }
+  // parola: segue la card attiva, scivola col mouse
+  const i0 = Math.floor(state.pos), f = state.pos - i0, c0 = wordCenters[mod(i0, N)] ?? 0, c1raw = wordCenters[mod(i0 + 1, N)] ?? 0;
+  const c1 = c1raw < c0 ? c1raw + 1 : c1raw;
+  wordMat.uniforms.uOffset.value = c0 + (c1 - c0) * f - (WORD.edge - .5) * wordMat.uniforms.uRep.value;
+  wordMat.uniforms.uShift.value = -state.smx * 60; wordMat.uniforms.uVel.value = state.vel;
+  wordMat.uniforms.uCol.value.copy(fg); wordMat.uniforms.uAlpha.value = document.documentElement.dataset.theme === "light" ? .42 : .5;
+  if (Math.abs(mod(state.pos, N) - (N - 2)) < 2.5) paintTV(t);
+
+  renderer.render(scene, camera);
+
+  // mirino, etichette, showreel vero
+  const ai = mod(Math.round(state.pos), N); setActive(ai);
+  const yOff = W < 760 ? -H * .1 : 0;
+  const [x0, y0] = project(-CW / 2, CH / 2 - yOff), [x1, y1] = project(CW / 2, -CH / 2 - yOff);
+  activeRect = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  const settled = Math.abs(state.pos - Math.round(state.pos)) < .01, o = 10;
+  [[x0 - o, y0 - o], [x1 + o - 14, y0 - o], [x0 - o, y1 + o - 14], [x1 + o - 14, y1 + o - 14]].forEach(([l, tp], k) => { vfs[k].style.left = l + "px"; vfs[k].style.top = tp + "px"; vfs[k].style.opacity = settled ? 1 : .25; });
+  $("tagA").style.left = (x0 - o - 8) + "px"; $("tagA").style.top = (y0 - o - 4) + "px"; $("tagA").style.translate = "-100% 0";
+  $("tagB").style.left = (x1 + o + 8) + "px"; $("tagB").style.top = (y1 + o - 12) + "px";
+  ["tagA", "tagB"].forEach((id) => $(id).style.opacity = settled ? 1 : 0);
+  const liOn = document.querySelector("#index li.on"); if (liOn) liOn.style.setProperty("--p", (state.autoT / AUTO).toFixed(3));
+  const playIt = state.playing !== null ? ITEMS[mod(state.playing, N)] : null;
+  const reelNow = playIt || (ITEMS[ai].tex === "reel" && settled && Math.abs(state.vel) < .002);
+  if (reelNow) {
+    const want = playIt ? playIt.vid + ":play" : "1128433967:preview";
+    if (frame.dataset.v !== want) { frame.dataset.v = want; mount(playIt ? `https://player.vimeo.com/video/${playIt.vid}?autoplay=1&muted=0&autopause=0&dnt=1&title=0&byline=0&portrait=0&controls=0` : "https://player.vimeo.com/video/1128433967?autoplay=1&muted=1&loop=1&autopause=0&dnt=1&title=0&byline=0&portrait=0&controls=0"); }
+    Object.assign(frame.style, { left: x0 + "px", top: y0 + "px", width: (x1 - x0) + "px", height: (y1 - y0) + "px" });
+    frame.classList.add("on");
+  } else if (frame.dataset.v) unmount();
+  // comandi sotto la card, solo mentre un video è stato fatto partire col click
+  const vc = $("vctl"); vc.classList.toggle("on", !!playIt); $("tagB").style.visibility = playIt ? "hidden" : "visible";
+  if (playIt) { vc.style.left = (x0 - 10) + "px"; vc.style.top = (y1 + 22) + "px"; }
+
+  snow(now);
+  requestAnimationFrame(loop);
+}
+const clock = $("clock"), fmt = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+setInterval(() => clock.textContent = fmt.format(new Date()) + " CET", 1000);
+resize(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
